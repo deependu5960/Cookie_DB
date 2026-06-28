@@ -1,22 +1,19 @@
 import os
 from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel
-import psycopg
+import psycopg2  # Changed from psycopg to psycopg2
+from psycopg2.extras import RealDictCursor
 
 app = FastAPI(title="Hash DB Cache Server")
-
-# Add this alias right under app so Vercel can't miss it
 handler = app
 
-
-# Grab the Neon connection string from environment variables
 DATABASE_URL = os.environ.get("DATABASE_URL")
 
 def get_db_connection():
     if not DATABASE_URL:
         raise HTTPException(status_code=500, detail="Database URL not configured.")
-    # Psycopg 3 syntax to connect directly to Postgres
-    return psycopg.connect(DATABASE_URL)
+    # Neon strings work perfectly with psycopg2 when connection pooling is handled cleanly
+    return psycopg2.connect(DATABASE_URL)
 
 class HashStoreRequest(BaseModel):
     hash_value: str
@@ -25,7 +22,6 @@ class HashStoreRequest(BaseModel):
 
 @app.get("/lookup")
 def lookup_hash(hash_value: str):
-    """Checks Neon DB if the hash has already been decoded/verified."""
     try:
         with get_db_connection() as conn:
             with conn.cursor() as cur:
@@ -38,11 +34,10 @@ def lookup_hash(hash_value: str):
                     return {"found": True, "plain_text": result[0], "algo": result[1]}
                 return {"found": False}
     except Exception as e:
-        raise HTTPException(status_code=500, detail=str(e))
+        raise HTTPException(status_code=500, detail=f"Database Error: {str(e)}")
 
 @app.post("/store")
 def store_hash(data: HashStoreRequest):
-    """Saves a newly computed hash into Neon DB cache."""
     try:
         with get_db_connection() as conn:
             with conn.cursor() as cur:
@@ -57,4 +52,4 @@ def store_hash(data: HashStoreRequest):
                 conn.commit()
         return {"status": "success"}
     except Exception as e:
-        raise HTTPException(status_code=500, detail=str(e))
+        raise HTTPException(status_code=500, detail=f"Database Error: {str(e)}")
