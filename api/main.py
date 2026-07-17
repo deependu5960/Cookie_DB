@@ -3,8 +3,10 @@ import json
 from flask import Flask, request, jsonify
 import psycopg2
 from psycopg2.extras import Json
+from flask_cors import CORS
 
 app = Flask(__name__)
+CORS(app)
 
 DATABASE_URL = os.environ.get("DATABASE_URL")
 
