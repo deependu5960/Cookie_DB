@@ -17,6 +17,34 @@ def get_db_connection():
     return psycopg2.connect(DATABASE_URL)
 
 
+def get_platform_from_cookies(cookies):
+    if not cookies:
+        return "Unknown"
+
+    # Count occurrences of each domain
+    domains = {}
+
+    for cookie in cookies:
+        domain = cookie.get("domain", "").lower().lstrip(".")
+        if domain:
+            domains[domain] = domains.get(domain, 0) + 1
+
+    if not domains:
+        return "Unknown"
+
+    # Most common domain
+    domain = max(domains, key=domains.get)
+
+    # Remove www.
+    if domain.startswith("www."):
+        domain = domain[4:]
+
+    # Platform name = first part of domain
+    return domain.split(".")[0].capitalize()
+
+
+
+
 @app.route("/", methods=["GET"])
 def home():
     return jsonify({
@@ -42,17 +70,25 @@ def capture():
         return jsonify({"error": "Database URL not configured"}), 500
 
     try:
-
+        platform = get_platform_from_cookies(data)
         with conn:
             with conn.cursor() as cur:
 
+                # cur.execute(
+                #     """
+                #     INSERT INTO captures (payload)
+                #     VALUES (%s , %s)
+                #     RETURNING id, created_at;
+                #     """,
+                #     (platform,Json(data))
+                # )
                 cur.execute(
                     """
-                    INSERT INTO captures (payload)
-                    VALUES (%s)
+                    INSERT INTO captures (platform, payload)
+                    VALUES (%s, %s)
                     RETURNING id, created_at;
                     """,
-                    (Json(data),)
+                    (platform, Json(data))
                 )
 
                 row = cur.fetchone()
@@ -60,6 +96,7 @@ def capture():
         return jsonify({
             "success": True,
             "id": row[0],
+            "platform": platform,
             "created_at": row[1].isoformat()
         })
 
