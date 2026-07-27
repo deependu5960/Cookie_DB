@@ -53,88 +53,35 @@ def home():
     })
 
 
-# @app.route("/capture", methods=["POST"])
-# def capture():
-
-#     data = request.get_json()
-
-#     if data is None:
-#         return jsonify({"error": "Invalid JSON"}), 400
-
-#     if not isinstance(data, list):
-#         return jsonify({"error": "Payload must be a JSON array"}), 400
-
-#     conn = get_db_connection()
-
-#     if not conn:
-#         return jsonify({"error": "Database URL not configured"}), 500
-
-#     try:
-#         platform = get_platform_from_cookies(data)
-#         with conn:
-#             with conn.cursor() as cur:
-
-#                 # cur.execute(
-#                 #     """
-#                 #     INSERT INTO captures (payload)
-#                 #     VALUES (%s , %s)
-#                 #     RETURNING id, created_at;
-#                 #     """,
-#                 #     (platform,Json(data))
-#                 # )
-#                 cur.execute(
-#                     """
-#                     INSERT INTO captures (platform, payload)
-#                     VALUES (%s, %s)
-#                     RETURNING id, created_at;
-#                     """,
-#                     (platform, Json(data))
-#                 )
-
-#                 row = cur.fetchone()
-
-#         return jsonify({
-#             "success": True,
-#             "id": row[0],
-#             "platform": platform,
-#             "created_at": row[1].isoformat()
-#         })
-
-#     except Exception as e:
-
-#         return jsonify({
-#             "success": False,
-#             "error": str(e)
-#         }), 500
-
-#     finally:
-
-#         if conn:
-#             conn.close()
-
 @app.route("/capture", methods=["POST"])
 def capture():
 
-    print("Capture endpoint hit")
-
     data = request.get_json()
-    print("Received:", data)
 
     if data is None:
         return jsonify({"error": "Invalid JSON"}), 400
 
-    platform = get_platform_from_cookies(data)
-    print("Platform:", platform)
+    if not isinstance(data, list):
+        return jsonify({"error": "Payload must be a JSON array"}), 400
 
     conn = get_db_connection()
-    print("Database connected:", conn is not None)
+
+    if not conn:
+        return jsonify({"error": "Database URL not configured"}), 500
 
     try:
+        platform = get_platform_from_cookies(data)
         with conn:
             with conn.cursor() as cur:
 
-                print("Executing SQL...")
-
+                # cur.execute(
+                #     """
+                #     INSERT INTO captures (payload)
+                #     VALUES (%s , %s)
+                #     RETURNING id, created_at;
+                #     """,
+                #     (platform,Json(data))
+                # )
                 cur.execute(
                     """
                     INSERT INTO captures (platform, payload)
@@ -144,17 +91,26 @@ def capture():
                     (platform, Json(data))
                 )
 
-                print("SQL executed")
-
                 row = cur.fetchone()
-                print("Row:", row)
 
-        return jsonify({"success": True})
+        return jsonify({
+            "success": True,
+            "id": row[0],
+            "platform": platform,
+            "created_at": row[1].isoformat()
+        })
 
-    except Exception:
-        import traceback
-        traceback.print_exc()
-        raise
+    except Exception as e:
+
+        return jsonify({
+            "success": False,
+            "error": str(e)
+        }), 500
+
+    finally:
+
+        if conn:
+            conn.close()
 
 
 if __name__ == "__main__":
