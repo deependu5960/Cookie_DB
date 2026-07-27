@@ -4,7 +4,6 @@ from flask import Flask, request, jsonify
 import psycopg2
 from psycopg2.extras import Json
 from flask_cors import CORS
-from datetime import datetime, timezone
 
 app = Flask(__name__)
 CORS(app)
@@ -83,14 +82,13 @@ def capture():
                 #     """,
                 #     (platform,Json(data))
                 # )
-                created_at = datetime.now(timezone.utc)
                 cur.execute(
                     """
                     INSERT INTO captures (platform, payload)
                     VALUES (%s, %s)
                     RETURNING id, created_at;
                     """,
-                    (platform, Json(data), created_at)
+                    (platform, Json(data))
                 )
 
                 row = cur.fetchone()
