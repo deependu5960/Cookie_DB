@@ -543,6 +543,40 @@ def get_capture_detail(capture_id):
             conn.close()
 
 
+@app.route("/api/captures/clear", methods=["POST"])
+@login_required_api
+def clear_all_captures():
+    csrf_token = request.headers.get("X-CSRF-Token", "").strip()
+    if not csrf_token:
+        body = request.get_json(silent=True)
+        if isinstance(body, dict):
+            csrf_token = str(body.get("csrf_token", "")).strip()
+    if not verify_csrf_token(csrf_token):
+        return jsonify({"success": False, "error": "Invalid CSRF token"}), 400
+
+    conn = None
+    try:
+        conn = get_db_connection()
+        if not conn:
+            return jsonify({"success": False, "error": "Database URL not configured"}), 500
+
+        with conn:
+            with conn.cursor() as cur:
+                cur.execute("DELETE FROM captures;")
+                deleted_count = cur.rowcount
+
+        return jsonify({
+            "success": True,
+            "deleted": max(0, deleted_count),
+        })
+    except Exception:
+        logger.exception("Failed to clear captures table")
+        return jsonify({"success": False, "error": "Failed to clear database"}), 500
+    finally:
+        if conn:
+            conn.close()
+
+
 @app.route("/capture", methods=["POST"])
 def capture():
     if not verify_capture_api_key():
