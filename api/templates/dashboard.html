@@ -1518,7 +1518,7 @@
               </div>
               <div>
                 <div class="kpi-val" id="statCaptures">—</div>
-                <div class="kpi-label">Total Captures</div>
+                <div class="kpi-label">DB Entries</div>
               </div>
             </div>
             <svg class="spark" viewBox="0 0 80 40" aria-hidden="true">
@@ -1535,7 +1535,7 @@
               </div>
               <div>
                 <div class="kpi-val" id="statCookies">—</div>
-                <div class="kpi-label">Cookies (Latest)</div>
+                <div class="kpi-label">Cookie Keys (Latest)</div>
               </div>
             </div>
             <svg class="spark" viewBox="0 0 80 40" aria-hidden="true">
@@ -1575,8 +1575,8 @@
             <select id="sortSelect" class="sort-select" aria-label="Sort domains">
               <option value="latest">Sort: Latest Updated</option>
               <option value="domain">Sort: Domain (A–Z)</option>
-              <option value="cookies">Sort: Most Cookies</option>
-              <option value="captures">Sort: Most Captures</option>
+              <option value="captures">Sort: Most Entries</option>
+              <option value="cookies">Sort: Most Keys</option>
             </select>
             <svg class="sort-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
           </div>
@@ -1622,8 +1622,8 @@
             <thead>
               <tr>
                 <th>Domain</th>
-                <th>Cookies</th>
-                <th>Captures</th>
+                <th>Entries</th>
+                <th>Keys (Latest)</th>
                 <th>Latest ID</th>
                 <th>Updated</th>
                 <th style="text-align:right">Actions</th>
@@ -1685,7 +1685,7 @@
 
       <div class="modal-tabs">
         <div class="tab-list" role="tablist">
-          <button type="button" class="tab-btn active" data-tab="cookies">Cookies Table</button>
+          <button type="button" class="tab-btn active" data-tab="cookies">Cookie Keys</button>
           <button type="button" class="tab-btn" data-tab="json">Raw JSON</button>
           <button type="button" class="tab-btn" data-tab="history">History</button>
         </div>
@@ -2072,8 +2072,9 @@
 
           const stats = document.createElement("div");
           stats.className = "card-stats";
-          const addStat = (v, l) => {
+          const addStat = (v, l, tip) => {
             const s = document.createElement("div");
+            if (tip) s.title = tip;
             const val = document.createElement("div");
             val.className = "cstat-val";
             val.textContent = v;
@@ -2083,9 +2084,17 @@
             s.append(val, lbl);
             stats.appendChild(s);
           };
-          addStat(String(group.latest.cookie_count), "Cookies");
-          addStat(String(group.capture_count), "Captures");
-          addStat(`#${group.latest.id}`, "Latest ID");
+          addStat(
+            String(group.capture_count),
+            group.capture_count === 1 ? "Entry" : "Entries",
+            "Total DB rows saved for this domain"
+          );
+          addStat(
+            String(group.latest.cookie_count),
+            group.latest.cookie_count === 1 ? "Key" : "Keys",
+            "Individual cookie key-value pairs inside this latest JSON"
+          );
+          addStat(`#${group.latest.id}`, "Latest ID", "Database ID of latest row");
 
           const timeRow = document.createElement("div");
           timeRow.className = "card-time";
@@ -2162,10 +2171,10 @@
           wrap.appendChild(meta);
           tdDom.appendChild(wrap);
 
-          const tdC = document.createElement("td");
-          tdC.textContent = String(group.latest.cookie_count);
           const tdH = document.createElement("td");
           tdH.textContent = String(group.capture_count);
+          const tdC = document.createElement("td");
+          tdC.textContent = String(group.latest.cookie_count);
           const tdId = document.createElement("td");
           tdId.style.fontFamily = "var(--mono)";
           tdId.style.color = "var(--lime)";
@@ -2195,7 +2204,7 @@
           ra.append(vBtn, cBtn, dBtn);
           tdA.appendChild(ra);
 
-          tr.append(tdDom, tdC, tdH, tdId, tdT, tdA);
+          tr.append(tdDom, tdH, tdC, tdId, tdT, tdA);
           tbody.appendChild(tr);
         }
         el("tableWrap").classList.remove("hidden");
@@ -2241,7 +2250,7 @@
           }
           const sub = document.createElement("div");
           sub.className = "tl-meta";
-          sub.textContent = `${row.group.domain} · ${row.entry.cookie_count} cookies · ${exactTime(row.entry.created_at)}`;
+          sub.textContent = `${row.group.domain} · ${row.entry.cookie_count} keys · ${exactTime(row.entry.created_at)}`;
           info.append(top, sub);
           left.appendChild(info);
 
@@ -2336,7 +2345,7 @@
           const detail = await fetchCaptureDetail(captureId);
           if (!detail) return;
           state.activePayload = Array.isArray(detail.payload) ? detail.payload : [];
-          el("modalMeta").textContent = `${group.domain} · #${detail.id} · ${detail.cookie_count} cookies · ${exactTime(detail.created_at)}`;
+          el("modalMeta").textContent = `${group.domain} · #${detail.id} · ${detail.cookie_count} keys in snapshot · ${exactTime(detail.created_at)}`;
           renderCookiesTable();
           const raw = renderHighlightedJson(el("jsonPreview"), state.activePayload);
           el("jsonFileMeta").textContent = `${group.domain}_#${detail.id}.json · ${(new Blob([raw]).size / 1024).toFixed(1)} KB`;
@@ -2464,7 +2473,7 @@
           }
           const meta = document.createElement("div");
           meta.className = "history-meta";
-          meta.textContent = `${exactTime(entry.created_at)} · ${entry.cookie_count} cookies`;
+          meta.textContent = `${exactTime(entry.created_at)} · ${entry.cookie_count} keys`;
           left.append(title, meta);
 
           const right = document.createElement("div");
