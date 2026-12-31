@@ -1,0 +1,1753 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cookie DB · Dashboard</title>
+  <style nonce="{{ csp_nonce }}">
+    :root {
+      --bg: #070b14;
+      --surface: #0e1523;
+      --surface-2: #141e31;
+      --surface-3: #1a263d;
+      --border: rgba(148, 163, 184, 0.14);
+      --border-hover: rgba(56, 189, 248, 0.42);
+      --text: #f1f5f9;
+      --text-muted: #94a3b8;
+      --text-dim: #64748b;
+      --accent: #38bdf8;
+      --accent-soft: rgba(56, 189, 248, 0.12);
+      --emerald: #10b981;
+      --emerald-soft: rgba(16, 185, 129, 0.13);
+      --amber: #f59e0b;
+      --amber-soft: rgba(245, 158, 11, 0.12);
+      --danger: #f43f5e;
+      --danger-soft: rgba(244, 63, 94, 0.12);
+      --radius: 14px;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      min-height: 100vh;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+      background-color: var(--bg);
+      background-image:
+        radial-gradient(circle at 12% 0%, rgba(56, 189, 248, 0.08), transparent 36%),
+        radial-gradient(circle at 88% 8%, rgba(16, 185, 129, 0.06), transparent 34%);
+      color: var(--text);
+      line-height: 1.45;
+    }
+
+    /* Topbar */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: rgba(7, 11, 20, 0.84);
+      backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .topbar-inner {
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 14px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.22), rgba(16, 185, 129, 0.22));
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      display: grid;
+      place-items: center;
+      color: var(--accent);
+    }
+
+    .brand-title {
+      font-size: 17px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .live-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 10.5px;
+      font-weight: 600;
+      color: var(--emerald);
+      background: var(--emerald-soft);
+      border: 1px solid rgba(16, 185, 129, 0.28);
+      padding: 2px 8px;
+      border-radius: 999px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .live-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--emerald);
+    }
+
+    .brand-sub {
+      font-size: 12px;
+      color: var(--text-dim);
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .user-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 7px 12px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      font-size: 12.5px;
+      color: var(--text-muted);
+    }
+
+    .user-chip strong {
+      color: var(--text);
+      font-weight: 600;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 8px 13px;
+      border-radius: 9px;
+      font-size: 12.5px;
+      font-weight: 600;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      cursor: pointer;
+      transition: background 0.14s ease, border-color 0.14s ease, color 0.14s ease, transform 0.1s ease;
+      white-space: nowrap;
+    }
+
+    .btn:hover {
+      background: var(--surface-3);
+      border-color: rgba(148, 163, 184, 0.28);
+    }
+
+    .btn:active {
+      transform: translateY(1px);
+    }
+
+    .btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: var(--accent-soft);
+      border-color: rgba(56, 189, 248, 0.35);
+      color: #7dd3fc;
+    }
+
+    .btn-primary:hover {
+      background: rgba(56, 189, 248, 0.2);
+      border-color: rgba(56, 189, 248, 0.55);
+    }
+
+    .btn-danger {
+      color: #fda4af;
+      border-color: rgba(244, 63, 94, 0.25);
+      background: var(--danger-soft);
+    }
+
+    .btn-danger:hover {
+      background: rgba(244, 63, 94, 0.2);
+      border-color: rgba(244, 63, 94, 0.45);
+    }
+
+    .btn-sm {
+      padding: 6px 10px;
+      font-size: 12px;
+      border-radius: 8px;
+    }
+
+    /* Main Container */
+    .container {
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 24px;
+    }
+
+    .notice {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 11px 14px;
+      margin-bottom: 18px;
+      border-radius: 11px;
+      background: var(--amber-soft);
+      border: 1px solid rgba(245, 158, 11, 0.28);
+      color: #fde68a;
+      font-size: 12.5px;
+    }
+
+    .notice code {
+      font-family: var(--mono);
+      font-size: 11.5px;
+      background: rgba(0, 0, 0, 0.25);
+      padding: 1px 6px;
+      border-radius: 5px;
+    }
+
+    /* Stats Strip */
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+      margin-bottom: 22px;
+    }
+
+    .stat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 18px;
+    }
+
+    .stat-label {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+
+    .stat-value {
+      font-size: 26px;
+      font-weight: 700;
+      letter-spacing: -0.025em;
+      color: var(--text);
+    }
+
+    .stat-value.small {
+      font-size: 19px;
+      padding-top: 4px;
+    }
+
+    .stat-sub {
+      font-size: 11.5px;
+      color: var(--text-dim);
+      margin-top: 2px;
+    }
+
+    /* Controls */
+    .controls {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+    }
+
+    .search-wrap {
+      flex: 1;
+      min-width: 240px;
+      position: relative;
+    }
+
+    .search-wrap svg {
+      position: absolute;
+      left: 13px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-dim);
+      pointer-events: none;
+    }
+
+    .search-input,
+    .select-input {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      color: var(--text);
+      font-size: 13.5px;
+      outline: none;
+      transition: border-color 0.14s ease, box-shadow 0.14s ease;
+    }
+
+    .search-input {
+      width: 100%;
+      padding: 10px 14px 10px 38px;
+    }
+
+    .select-input {
+      padding: 10px 12px;
+      cursor: pointer;
+    }
+
+    .search-input:focus,
+    .select-input:focus {
+      border-color: var(--border-hover);
+      box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.12);
+    }
+
+    .view-toggle {
+      display: inline-flex;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 3px;
+    }
+
+    .view-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      padding: 6px 11px;
+      border-radius: 7px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .view-btn.active {
+      background: var(--surface-3);
+      color: var(--text);
+    }
+
+    /* Domain Cards Grid */
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(305px, 1fr));
+      gap: 16px;
+    }
+
+    .domain-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      transition: border-color 0.16s ease, transform 0.16s ease, box-shadow 0.16s ease;
+    }
+
+    .domain-card:hover {
+      border-color: var(--border-hover);
+      transform: translateY(-2px);
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.35);
+    }
+
+    .card-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .domain-identity {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .logo-box {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .logo-box img {
+      width: 28px;
+      height: 28px;
+      object-fit: contain;
+      border-radius: 6px;
+    }
+
+    .logo-fallback {
+      width: 100%;
+      height: 100%;
+      display: grid;
+      place-items: center;
+      font-size: 18px;
+      font-weight: 800;
+      color: #fff;
+      text-transform: uppercase;
+    }
+
+    .domain-meta {
+      min-width: 0;
+    }
+
+    .platform-name {
+      font-size: 15.5px;
+      font-weight: 700;
+      letter-spacing: -0.015em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .domain-host {
+      font-size: 12.5px;
+      font-family: var(--mono);
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .latest-tag {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: var(--emerald-soft);
+      color: var(--emerald);
+      border: 1px solid rgba(16, 185, 129, 0.28);
+      flex-shrink: 0;
+    }
+
+    .card-metrics {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .metric-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 9px;
+      border-radius: 8px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+    }
+
+    .metric-pill strong {
+      color: var(--text);
+      font-weight: 600;
+    }
+
+    .card-time {
+      font-size: 12px;
+      color: var(--text-dim);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+    }
+
+    .card-actions {
+      display: grid;
+      grid-template-columns: 1fr auto auto;
+      gap: 8px;
+    }
+
+    /* Compact Table View */
+    .table-wrap {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+
+    th {
+      text-align: left;
+      padding: 12px 16px;
+      font-size: 11.5px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-dim);
+      background: rgba(20, 30, 49, 0.6);
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+
+    td {
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: middle;
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    tbody tr:hover {
+      background: rgba(56, 189, 248, 0.04);
+    }
+
+    .logo-box.sm {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+    }
+
+    .logo-box.sm img {
+      width: 20px;
+      height: 20px;
+    }
+
+    .logo-box.sm .logo-fallback {
+      font-size: 13px;
+    }
+
+    .row-actions {
+      display: flex;
+      gap: 6px;
+      justify-content: flex-end;
+    }
+
+    /* Empty / Error / Loading states */
+    .state-box {
+      background: var(--surface);
+      border: 1px dashed var(--border);
+      border-radius: var(--radius);
+      padding: 56px 24px;
+      text-align: center;
+      color: var(--text-muted);
+    }
+
+    .state-box h2 {
+      font-size: 17px;
+      color: var(--text);
+      margin-bottom: 6px;
+    }
+
+    .state-box p {
+      font-size: 13px;
+      max-width: 440px;
+      margin: 0 auto;
+    }
+
+    .state-box.error {
+      border-color: rgba(244, 63, 94, 0.35);
+      background: var(--danger-soft);
+      color: #fda4af;
+    }
+
+    .spinner {
+      width: 26px;
+      height: 26px;
+      border: 2.5px solid rgba(56, 189, 248, 0.2);
+      border-top-color: var(--accent);
+      border-radius: 50%;
+      margin: 0 auto 12px;
+      animation: spin 0.75s linear infinite;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: rgba(2, 6, 14, 0.78);
+      backdrop-filter: blur(8px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .modal {
+      width: 100%;
+      max-width: 980px;
+      max-height: 88vh;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: 0 32px 96px rgba(0, 0, 0, 0.65);
+    }
+
+    .modal-header {
+      padding: 18px 22px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .modal-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .modal-sub {
+      font-size: 12px;
+      color: var(--text-dim);
+      font-family: var(--mono);
+      margin-top: 2px;
+    }
+
+    .modal-tabs {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 0 22px;
+      border-bottom: 1px solid var(--border);
+      background: rgba(20, 30, 49, 0.4);
+      flex-wrap: wrap;
+    }
+
+    .tab-list {
+      display: flex;
+      gap: 4px;
+    }
+
+    .tab-btn {
+      background: transparent;
+      border: none;
+      border-bottom: 2px solid transparent;
+      color: var(--text-muted);
+      padding: 12px 14px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .tab-btn.active {
+      color: var(--accent);
+      border-bottom-color: var(--accent);
+    }
+
+    .modal-tab-actions {
+      display: flex;
+      gap: 8px;
+      padding: 8px 0;
+    }
+
+    .modal-body {
+      padding: 18px 22px;
+      overflow-y: auto;
+      flex: 1;
+    }
+
+    .cookie-filter-row {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 14px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .cookie-filter-row .search-input {
+      max-width: 340px;
+      padding: 8px 12px;
+    }
+
+    .cookie-table {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow-x: auto;
+    }
+
+    .cookie-table table {
+      font-size: 12.2px;
+    }
+
+    .mono-cell {
+      font-family: var(--mono);
+      word-break: break-all;
+      max-width: 240px;
+    }
+
+    .value-cell {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 180px;
+    }
+
+    .value-text {
+      font-family: var(--mono);
+      font-size: 11.5px;
+      color: var(--text-muted);
+      max-width: 210px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .value-text.revealed {
+      color: #fde68a;
+      white-space: normal;
+      word-break: break-all;
+    }
+
+    .flag-badge {
+      display: inline-block;
+      font-size: 10px;
+      font-weight: 600;
+      padding: 2px 6px;
+      border-radius: 5px;
+      margin: 1px 2px 1px 0;
+      background: var(--surface-3);
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+    }
+
+    .flag-badge.on {
+      background: var(--emerald-soft);
+      color: var(--emerald);
+      border-color: rgba(16, 185, 129, 0.25);
+    }
+
+    .json-pre {
+      background: #060a12;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      font-family: var(--mono);
+      font-size: 12px;
+      line-height: 1.5;
+      color: #bae6fd;
+      overflow: auto;
+      max-height: 55vh;
+      white-space: pre;
+    }
+
+    .history-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .history-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 14px;
+      border-radius: 11px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      flex-wrap: wrap;
+    }
+
+    .history-item.active {
+      border-color: var(--accent);
+      background: rgba(56, 189, 248, 0.08);
+    }
+
+    .history-title {
+      font-size: 13.5px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .history-meta {
+      font-size: 12px;
+      color: var(--text-dim);
+      font-family: var(--mono);
+      margin-top: 2px;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 22px;
+      right: 22px;
+      z-index: 80;
+      background: #111c30;
+      border: 1px solid rgba(56, 189, 248, 0.4);
+      color: var(--text);
+      padding: 11px 16px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 500;
+      box-shadow: 0 12px 34px rgba(0, 0, 0, 0.48);
+      opacity: 0;
+      transform: translateY(10px);
+      pointer-events: none;
+      transition: opacity 0.18s ease, transform 0.18s ease;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    @media (max-width: 820px) {
+      .stats {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .topbar-inner,
+      .container {
+        padding-left: 14px;
+        padding-right: 14px;
+      }
+      .modal-body,
+      .modal-header,
+      .modal-tabs {
+        padding-left: 14px;
+        padding-right: 14px;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .stats {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 2a10 10 0 1 0 10 10 4 4 0 0 1-5-5 4 4 0 0 1-5-5"></path>
+            <path d="M8.5 8.5v.01"></path>
+            <path d="M16 15.5v.01"></path>
+            <path d="M12 12v.01"></path>
+            <path d="M11 17v.01"></path>
+            <path d="M7 14v.01"></path>
+          </svg>
+        </div>
+        <div>
+          <div class="brand-title">
+            Cookie DB
+            <span class="live-badge"><span class="live-dot"></span>Latest / Domain</span>
+          </div>
+          <div class="brand-sub">Private session cookie dashboard</div>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <div class="user-chip">
+          <span>Signed in as</span>
+          <strong>{{ username }}</strong>
+        </div>
+        <button type="button" class="btn btn-primary" id="refreshBtn">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path>
+            <path d="M3 3v5h5"></path>
+            <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"></path>
+            <path d="M16 16h5v5"></path>
+          </svg>
+          Refresh
+        </button>
+        <form method="POST" action="{{ url_for('logout') }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+          <button type="submit" class="btn btn-danger">Logout</button>
+        </form>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    {% if not capture_key_set %}
+    <div class="notice" role="status">
+      <span>
+        Tip: <code>CAPTURE_API_KEY</code> is not set yet, so <code>POST /capture</code> currently accepts uploads without an API key header. Set it in env to lock down ingestion too.
+      </span>
+    </div>
+    {% endif %}
+
+    <section class="stats" aria-label="Overview statistics">
+      <div class="stat-card">
+        <div class="stat-label">Unique Domains</div>
+        <div class="stat-value" id="statDomains">—</div>
+        <div class="stat-sub">Latest snapshot shown per domain</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Total Captures</div>
+        <div class="stat-value" id="statCaptures">—</div>
+        <div class="stat-sub">Stored rows in database</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Cookies (Latest)</div>
+        <div class="stat-value" id="statCookies">—</div>
+        <div class="stat-sub">Across latest domain snapshots</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Last Updated</div>
+        <div class="stat-value small" id="statUpdated">—</div>
+        <div class="stat-sub" id="statUpdatedExact">Waiting for data</div>
+      </div>
+    </section>
+
+    <section class="controls" aria-label="Filter and sort controls">
+      <div class="search-wrap">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="11" cy="11" r="8"></circle>
+          <path d="m21 21-4.3-4.3"></path>
+        </svg>
+        <input
+          type="text"
+          id="searchInput"
+          class="search-input"
+          placeholder="Search domains or platforms (e.g. google, instagram)..."
+          autocomplete="off"
+        >
+      </div>
+
+      <select id="sortSelect" class="select-input" aria-label="Sort domains">
+        <option value="latest">Sort: Latest Updated</option>
+        <option value="domain">Sort: Domain (A–Z)</option>
+        <option value="cookies">Sort: Most Cookies</option>
+        <option value="captures">Sort: Most Captures</option>
+      </select>
+
+      <div class="view-toggle" role="group" aria-label="View mode">
+        <button type="button" class="view-btn active" id="viewCardsBtn">Cards</button>
+        <button type="button" class="view-btn" id="viewTableBtn">Table</button>
+      </div>
+    </section>
+
+    <div id="loadingState" class="state-box">
+      <div class="spinner"></div>
+      <h2>Loading latest cookies…</h2>
+      <p>Fetching grouped snapshots from PostgreSQL.</p>
+    </div>
+
+    <div id="errorState" class="state-box error hidden">
+      <h2>Could not load captures</h2>
+      <p id="errorMessage"></p>
+    </div>
+
+    <div id="emptyState" class="state-box hidden">
+      <h2>No captures yet</h2>
+      <p>Send a JSON cookie array to <code>POST /capture</code> and it will appear here automatically grouped by domain.</p>
+    </div>
+
+    <div id="cardsGrid" class="grid hidden"></div>
+
+    <div id="tableWrap" class="table-wrap hidden">
+      <table>
+        <thead>
+          <tr>
+            <th>Domain</th>
+            <th>Cookies</th>
+            <th>Captures</th>
+            <th>Latest ID</th>
+            <th>Updated</th>
+            <th style="text-align:right">Actions</th>
+          </tr>
+        </thead>
+        <tbody id="tableBody"></tbody>
+      </table>
+    </div>
+  </main>
+
+  <!-- Detail Modal -->
+  <div id="modalBackdrop" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modalPlatform">
+    <div class="modal">
+      <div class="modal-header">
+        <div class="modal-title-wrap">
+          <div id="modalLogoSlot"></div>
+          <div>
+            <h2 id="modalPlatform" style="font-size:17px;font-weight:700;">—</h2>
+            <div class="modal-sub" id="modalMeta">—</div>
+          </div>
+        </div>
+        <button type="button" class="btn btn-sm" id="closeModalBtn">Close</button>
+      </div>
+
+      <div class="modal-tabs">
+        <div class="tab-list" role="tablist">
+          <button type="button" class="tab-btn active" data-tab="cookies">Cookies Table</button>
+          <button type="button" class="tab-btn" data-tab="json">Raw JSON</button>
+          <button type="button" class="tab-btn" data-tab="history">History</button>
+        </div>
+        <div class="modal-tab-actions">
+          <button type="button" class="btn btn-sm" id="modalCopyBtn">Copy JSON</button>
+          <button type="button" class="btn btn-sm btn-primary" id="modalDownloadBtn">Download .json</button>
+        </div>
+      </div>
+
+      <div class="modal-body">
+        <div id="modalLoading" class="state-box hidden">
+          <div class="spinner"></div>
+          <h2>Loading snapshot…</h2>
+        </div>
+
+        <div id="tabCookies">
+          <div class="cookie-filter-row">
+            <input type="text" id="cookieSearchInput" class="search-input" placeholder="Filter cookies by name or domain…">
+            <button type="button" class="btn btn-sm" id="revealAllBtn">Reveal All Values</button>
+          </div>
+          <div class="cookie-table">
+            <table>
+              <thead>
+                <tr>
+                  <th>Name</th>
+                  <th>Value</th>
+                  <th>Domain</th>
+                  <th>Path</th>
+                  <th>Flags</th>
+                  <th>Expires</th>
+                </tr>
+              </thead>
+              <tbody id="cookiesTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div id="tabJson" class="hidden">
+          <pre class="json-pre" id="jsonPreview"></pre>
+        </div>
+
+        <div id="tabHistory" class="hidden">
+          <div class="history-list" id="historyList"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script nonce="{{ csp_nonce }}">
+    (() => {
+      const state = {
+        domains: [],
+        stats: null,
+        viewMode: "cards",
+        sortBy: "latest",
+        search: "",
+        detailCache: new Map(),
+        activeDomainGroup: null,
+        activeCaptureId: null,
+        activePayload: [],
+        activeTab: "cookies",
+        revealAll: false,
+      };
+
+      const PALETTE = [
+        "linear-gradient(135deg,#0284c7,#0ea5e9)",
+        "linear-gradient(135deg,#059669,#10b981)",
+        "linear-gradient(135deg,#7c3aed,#a855f7)",
+        "linear-gradient(135deg,#db2777,#f43f5e)",
+        "linear-gradient(135deg,#d97706,#f59e0b)",
+        "linear-gradient(135deg,#4f46e5,#6366f1)",
+        "linear-gradient(135deg,#0d9488,#14b8a6)",
+      ];
+
+      const el = (id) => document.getElementById(id);
+
+      let toastTimer = null;
+      function showToast(msg) {
+        const toast = el("toast");
+        toast.textContent = msg;
+        toast.classList.add("show");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toast.classList.remove("show"), 2400);
+      }
+
+      function hashColor(str) {
+        let h = 0;
+        for (let i = 0; i < str.length; i++) {
+          h = (h * 31 + str.charCodeAt(i)) >>> 0;
+        }
+        return PALETTE[h % PALETTE.length];
+      }
+
+      function createLogoElement(group, small = false) {
+        const box = document.createElement("div");
+        box.className = small ? "logo-box sm" : "logo-box";
+
+        const makeFallback = () => {
+          const fb = document.createElement("div");
+          fb.className = "logo-fallback";
+          fb.style.background = hashColor(group.domain || group.platform || "?");
+          const ch = (group.platform || group.domain || "?").trim().charAt(0) || "?";
+          fb.textContent = ch.toUpperCase();
+          return fb;
+        };
+
+        if (group.has_valid_domain && group.domain) {
+          const img = document.createElement("img");
+          img.src = `https://www.google.com/s2/favicons?domain=${encodeURIComponent(group.domain)}&sz=64`;
+          img.alt = "";
+          img.loading = "lazy";
+          img.referrerPolicy = "no-referrer";
+          img.addEventListener("error", () => {
+            box.textContent = "";
+            box.appendChild(makeFallback());
+          }, { once: true });
+          box.appendChild(img);
+        } else {
+          box.appendChild(makeFallback());
+        }
+        return box;
+      }
+
+      function relativeTime(isoStr) {
+        if (!isoStr) return "Unknown";
+        const ts = new Date(isoStr).getTime();
+        if (Number.isNaN(ts)) return "Unknown";
+        const diffSec = Math.floor((Date.now() - ts) / 1000);
+        if (diffSec < 10) return "just now";
+        if (diffSec < 60) return `${diffSec}s ago`;
+        const min = Math.floor(diffSec / 60);
+        if (min < 60) return `${min}m ago`;
+        const hr = Math.floor(min / 60);
+        if (hr < 24) return `${hr}h ago`;
+        const day = Math.floor(hr / 24);
+        if (day < 30) return `${day}d ago`;
+        return new Date(ts).toLocaleDateString();
+      }
+
+      function exactTime(isoStr) {
+        if (!isoStr) return "Unknown";
+        const d = new Date(isoStr);
+        if (Number.isNaN(d.getTime())) return isoStr;
+        return d.toLocaleString();
+      }
+
+      function formatExpiry(cookie) {
+        const exp = cookie.expirationDate ?? cookie.expires;
+        if (cookie.session || exp === undefined || exp === null || exp === "") {
+          return "Session";
+        }
+        const num = Number(exp);
+        if (!Number.isNaN(num) && num > 0) {
+          const d = new Date(num > 1e12 ? num : num * 1000);
+          return d.toLocaleDateString();
+        }
+        return String(exp);
+      }
+
+      async function fetchOverview() {
+        el("loadingState").classList.remove("hidden");
+        el("errorState").classList.add("hidden");
+        el("emptyState").classList.add("hidden");
+        el("cardsGrid").classList.add("hidden");
+        el("tableWrap").classList.add("hidden");
+        el("refreshBtn").disabled = true;
+
+        try {
+          const res = await fetch("/api/captures", { credentials: "same-origin" });
+          if (res.status === 401) {
+            window.location.href = "/";
+            return;
+          }
+          const data = await res.json();
+          if (!res.ok || !data.success) {
+            throw new Error(data.error || "Request failed");
+          }
+          state.domains = data.domains || [];
+          state.stats = data.stats || {};
+          state.detailCache.clear();
+          renderStats();
+          renderList();
+        } catch (err) {
+          el("errorMessage").textContent = err.message || "Unexpected error loading database.";
+          el("errorState").classList.remove("hidden");
+        } finally {
+          el("loadingState").classList.add("hidden");
+          el("refreshBtn").disabled = false;
+        }
+      }
+
+      async function fetchCaptureDetail(captureId) {
+        if (state.detailCache.has(captureId)) {
+          return state.detailCache.get(captureId);
+        }
+        const res = await fetch(`/api/captures/${encodeURIComponent(captureId)}`, {
+          credentials: "same-origin",
+        });
+        if (res.status === 401) {
+          window.location.href = "/";
+          return null;
+        }
+        const data = await res.json();
+        if (!res.ok || !data.success) {
+          throw new Error(data.error || "Failed to load capture");
+        }
+        state.detailCache.set(captureId, data);
+        return data;
+      }
+
+      function renderStats() {
+        const s = state.stats || {};
+        el("statDomains").textContent = s.total_domains ?? 0;
+        el("statCaptures").textContent = s.total_captures ?? 0;
+        el("statCookies").textContent = s.total_latest_cookies ?? 0;
+        el("statUpdated").textContent = s.last_updated ? relativeTime(s.last_updated) : "Never";
+        el("statUpdatedExact").textContent = s.last_updated ? exactTime(s.last_updated) : "No captures stored";
+      }
+
+      function getFilteredDomains() {
+        const q = state.search.trim().toLowerCase();
+        const filtered = state.domains.filter((g) => {
+          if (!q) return true;
+          return (
+            (g.domain || "").toLowerCase().includes(q) ||
+            (g.platform || "").toLowerCase().includes(q)
+          );
+        });
+
+        filtered.sort((a, b) => {
+          if (state.sortBy === "domain") {
+            return (a.domain || "").localeCompare(b.domain || "");
+          }
+          if (state.sortBy === "cookies") {
+            return (b.latest.cookie_count || 0) - (a.latest.cookie_count || 0);
+          }
+          if (state.sortBy === "captures") {
+            return (b.capture_count || 0) - (a.capture_count || 0);
+          }
+          const ta = new Date(a.latest.created_at || 0).getTime();
+          const tb = new Date(b.latest.created_at || 0).getTime();
+          return tb - ta;
+        });
+
+        return filtered;
+      }
+
+      function renderList() {
+        const list = getFilteredDomains();
+        const grid = el("cardsGrid");
+        const tableWrap = el("tableWrap");
+        const tbody = el("tableBody");
+        const empty = el("emptyState");
+
+        grid.textContent = "";
+        tbody.textContent = "";
+
+        if (list.length === 0) {
+          grid.classList.add("hidden");
+          tableWrap.classList.add("hidden");
+          empty.classList.remove("hidden");
+          return;
+        }
+        empty.classList.add("hidden");
+
+        if (state.viewMode === "cards") {
+          tableWrap.classList.add("hidden");
+          grid.classList.remove("hidden");
+          for (const group of list) {
+            grid.appendChild(buildDomainCard(group));
+          }
+        } else {
+          grid.classList.add("hidden");
+          tableWrap.classList.remove("hidden");
+          for (const group of list) {
+            tbody.appendChild(buildTableRow(group));
+          }
+        }
+      }
+
+      function buildDomainCard(group) {
+        const card = document.createElement("article");
+        card.className = "domain-card";
+
+        const top = document.createElement("div");
+        top.className = "card-top";
+
+        const identity = document.createElement("div");
+        identity.className = "domain-identity";
+        identity.appendChild(createLogoElement(group, false));
+
+        const meta = document.createElement("div");
+        meta.className = "domain-meta";
+        const nameEl = document.createElement("div");
+        nameEl.className = "platform-name";
+        nameEl.textContent = group.platform;
+        const hostEl = document.createElement("div");
+        hostEl.className = "domain-host";
+        hostEl.textContent = group.domain;
+        meta.append(nameEl, hostEl);
+        identity.appendChild(meta);
+
+        const tag = document.createElement("span");
+        tag.className = "latest-tag";
+        tag.textContent = "Latest";
+
+        top.append(identity, tag);
+
+        const metrics = document.createElement("div");
+        metrics.className = "card-metrics";
+        const cookiePill = document.createElement("span");
+        cookiePill.className = "metric-pill";
+        const cStrong = document.createElement("strong");
+        cStrong.textContent = String(group.latest.cookie_count);
+        cookiePill.append(cStrong, document.createTextNode(group.latest.cookie_count === 1 ? " cookie" : " cookies"));
+
+        const capPill = document.createElement("span");
+        capPill.className = "metric-pill";
+        const capStrong = document.createElement("strong");
+        capStrong.textContent = String(group.capture_count);
+        capPill.append(capStrong, document.createTextNode(group.capture_count === 1 ? " capture" : " captures"));
+
+        const idPill = document.createElement("span");
+        idPill.className = "metric-pill";
+        idPill.textContent = `#${group.latest.id}`;
+
+        metrics.append(cookiePill, capPill, idPill);
+
+        const timeRow = document.createElement("div");
+        timeRow.className = "card-time";
+        const relSpan = document.createElement("span");
+        relSpan.textContent = `Updated ${relativeTime(group.latest.created_at)}`;
+        relSpan.title = exactTime(group.latest.created_at);
+        const exactSpan = document.createElement("span");
+        exactSpan.textContent = exactTime(group.latest.created_at);
+        timeRow.append(relSpan, exactSpan);
+
+        const actions = document.createElement("div");
+        actions.className = "card-actions";
+
+        const viewBtn = document.createElement("button");
+        viewBtn.type = "button";
+        viewBtn.className = "btn btn-sm btn-primary";
+        viewBtn.textContent = "View Cookies";
+        viewBtn.addEventListener("click", () => openModal(group, group.latest.id));
+
+        const copyBtn = document.createElement("button");
+        copyBtn.type = "button";
+        copyBtn.className = "btn btn-sm";
+        copyBtn.textContent = "Copy";
+        copyBtn.title = "Copy latest JSON";
+        copyBtn.addEventListener("click", () => copyCaptureJson(group.latest.id, group.domain));
+
+        const dlBtn = document.createElement("button");
+        dlBtn.type = "button";
+        dlBtn.className = "btn btn-sm";
+        dlBtn.textContent = "JSON";
+        dlBtn.title = "Download latest JSON";
+        dlBtn.addEventListener("click", () => downloadCaptureJson(group.latest.id, group.domain));
+
+        actions.append(viewBtn, copyBtn, dlBtn);
+        card.append(top, metrics, timeRow, actions);
+        return card;
+      }
+
+      function buildTableRow(group) {
+        const tr = document.createElement("tr");
+
+        const tdDomain = document.createElement("td");
+        const idWrap = document.createElement("div");
+        idWrap.className = "domain-identity";
+        idWrap.appendChild(createLogoElement(group, true));
+        const meta = document.createElement("div");
+        const pName = document.createElement("div");
+        pName.style.fontWeight = "600";
+        pName.textContent = group.platform;
+        const dHost = document.createElement("div");
+        dHost.className = "domain-host";
+        dHost.style.fontSize = "11.5px";
+        dHost.textContent = group.domain;
+        meta.append(pName, dHost);
+        idWrap.appendChild(meta);
+        tdDomain.appendChild(idWrap);
+
+        const tdCookies = document.createElement("td");
+        tdCookies.textContent = String(group.latest.cookie_count);
+
+        const tdCaps = document.createElement("td");
+        tdCaps.textContent = String(group.capture_count);
+
+        const tdId = document.createElement("td");
+        tdId.style.fontFamily = "var(--mono)";
+        tdId.textContent = `#${group.latest.id}`;
+
+        const tdTime = document.createElement("td");
+        tdTime.textContent = relativeTime(group.latest.created_at);
+        tdTime.title = exactTime(group.latest.created_at);
+
+        const tdAct = document.createElement("td");
+        const rowAct = document.createElement("div");
+        rowAct.className = "row-actions";
+
+        const viewBtn = document.createElement("button");
+        viewBtn.type = "button";
+        viewBtn.className = "btn btn-sm btn-primary";
+        viewBtn.textContent = "View";
+        viewBtn.addEventListener("click", () => openModal(group, group.latest.id));
+
+        const copyBtn = document.createElement("button");
+        copyBtn.type = "button";
+        copyBtn.className = "btn btn-sm";
+        copyBtn.textContent = "Copy";
+        copyBtn.addEventListener("click", () => copyCaptureJson(group.latest.id, group.domain));
+
+        const dlBtn = document.createElement("button");
+        dlBtn.type = "button";
+        dlBtn.className = "btn btn-sm";
+        dlBtn.textContent = "Download";
+        dlBtn.addEventListener("click", () => downloadCaptureJson(group.latest.id, group.domain));
+
+        rowAct.append(viewBtn, copyBtn, dlBtn);
+        tdAct.appendChild(rowAct);
+
+        tr.append(tdDomain, tdCookies, tdCaps, tdId, tdTime, tdAct);
+        return tr;
+      }
+
+      async function copyText(text, successMsg) {
+        try {
+          await navigator.clipboard.writeText(text);
+          showToast(successMsg);
+        } catch {
+          showToast("Clipboard permission denied");
+        }
+      }
+
+      async function copyCaptureJson(captureId, domain) {
+        try {
+          const detail = await fetchCaptureDetail(captureId);
+          if (!detail) return;
+          await copyText(JSON.stringify(detail.payload, null, 2), `Copied ${domain} JSON (#${captureId})`);
+        } catch (err) {
+          showToast(err.message || "Copy failed");
+        }
+      }
+
+      async function downloadCaptureJson(captureId, domain) {
+        try {
+          const detail = await fetchCaptureDetail(captureId);
+          if (!detail) return;
+          const safeName = (domain || "cookies").replace(/[^a-z0-9.-]+/gi, "_");
+          const blob = new Blob([JSON.stringify(detail.payload, null, 2)], { type: "application/json" });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement("a");
+          a.href = url;
+          a.download = `${safeName}_capture_${captureId}.json`;
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          URL.revokeObjectURL(url);
+          showToast(`Downloaded ${a.download}`);
+        } catch (err) {
+          showToast(err.message || "Download failed");
+        }
+      }
+
+      function switchTab(tabName) {
+        state.activeTab = tabName;
+        document.querySelectorAll(".tab-btn").forEach((b) => {
+          b.classList.toggle("active", b.dataset.tab === tabName);
+        });
+        el("tabCookies").classList.toggle("hidden", tabName !== "cookies");
+        el("tabJson").classList.toggle("hidden", tabName !== "json");
+        el("tabHistory").classList.toggle("hidden", tabName !== "history");
+      }
+
+      async function openModal(group, captureId) {
+        state.activeDomainGroup = group;
+        state.activeCaptureId = captureId;
+        state.revealAll = false;
+        el("revealAllBtn").textContent = "Reveal All Values";
+        el("cookieSearchInput").value = "";
+
+        const logoSlot = el("modalLogoSlot");
+        logoSlot.textContent = "";
+        logoSlot.appendChild(createLogoElement(group, false));
+        el("modalPlatform").textContent = group.platform;
+        el("modalMeta").textContent = `${group.domain} · loading #${captureId}…`;
+
+        el("modalBackdrop").classList.remove("hidden");
+        el("modalLoading").classList.remove("hidden");
+        el("tabCookies").classList.add("hidden");
+        el("tabJson").classList.add("hidden");
+        el("tabHistory").classList.add("hidden");
+
+        try {
+          const detail = await fetchCaptureDetail(captureId);
+          if (!detail) return;
+          state.activePayload = Array.isArray(detail.payload) ? detail.payload : [];
+          el("modalMeta").textContent =
+            `${group.domain} · #${detail.id} · ${detail.cookie_count} cookies · ${exactTime(detail.created_at)}`;
+
+          renderCookiesTable();
+          el("jsonPreview").textContent = JSON.stringify(state.activePayload, null, 2);
+          renderHistoryList();
+          el("modalLoading").classList.add("hidden");
+          switchTab(state.activeTab);
+        } catch (err) {
+          el("modalLoading").classList.add("hidden");
+          showToast(err.message || "Failed to load capture");
+          closeModal();
+        }
+      }
+
+      function closeModal() {
+        el("modalBackdrop").classList.add("hidden");
+        state.activeDomainGroup = null;
+        state.activeCaptureId = null;
+        state.activePayload = [];
+      }
+
+      function renderCookiesTable() {
+        const tbody = el("cookiesTableBody");
+        tbody.textContent = "";
+        const q = el("cookieSearchInput").value.trim().toLowerCase();
+
+        const items = state.activePayload.filter((c) => {
+          if (!c || typeof c !== "object") return false;
+          if (!q) return true;
+          return (
+            String(c.name || "").toLowerCase().includes(q) ||
+            String(c.domain || "").toLowerCase().includes(q)
+          );
+        });
+
+        if (items.length === 0) {
+          const tr = document.createElement("tr");
+          const td = document.createElement("td");
+          td.colSpan = 6;
+          td.style.textAlign = "center";
+          td.style.color = "var(--text-dim)";
+          td.style.padding = "24px";
+          td.textContent = "No matching cookies in this snapshot.";
+          tr.appendChild(td);
+          tbody.appendChild(tr);
+          return;
+        }
+
+        for (const cookie of items) {
+          const tr = document.createElement("tr");
+
+          const tdName = document.createElement("td");
+          tdName.className = "mono-cell";
+          tdName.style.fontWeight = "600";
+          tdName.textContent = String(cookie.name ?? "");
+
+          const tdVal = document.createElement("td");
+          const valWrap = document.createElement("div");
+          valWrap.className = "value-cell";
+          const valSpan = document.createElement("span");
+          const rawVal = String(cookie.value ?? "");
+          let isRevealed = state.revealAll;
+          const updateValText = () => {
+            valSpan.textContent = isRevealed ? rawVal : "••••••••••••";
+            valSpan.classList.toggle("revealed", isRevealed);
+          };
+          valSpan.className = "value-text";
+          updateValText();
+
+          const eyeBtn = document.createElement("button");
+          eyeBtn.type = "button";
+          eyeBtn.className = "btn btn-sm";
+          eyeBtn.textContent = isRevealed ? "Hide" : "Show";
+          eyeBtn.addEventListener("click", () => {
+            isRevealed = !isRevealed;
+            eyeBtn.textContent = isRevealed ? "Hide" : "Show";
+            updateValText();
+          });
+
+          const copyValBtn = document.createElement("button");
+          copyValBtn.type = "button";
+          copyValBtn.className = "btn btn-sm";
+          copyValBtn.textContent = "Copy";
+          copyValBtn.addEventListener("click", () => copyText(rawVal, `Copied "${cookie.name}" value`));
+
+          valWrap.append(valSpan, eyeBtn, copyValBtn);
+          tdVal.appendChild(valWrap);
+
+          const tdDom = document.createElement("td");
+          tdDom.className = "mono-cell";
+          tdDom.style.color = "var(--text-muted)";
+          tdDom.textContent = String(cookie.domain ?? "");
+
+          const tdPath = document.createElement("td");
+          tdPath.className = "mono-cell";
+          tdPath.style.color = "var(--text-dim)";
+          tdPath.textContent = String(cookie.path ?? "/");
+
+          const tdFlags = document.createElement("td");
+          const addFlag = (label, active) => {
+            const b = document.createElement("span");
+            b.className = active ? "flag-badge on" : "flag-badge";
+            b.textContent = label;
+            tdFlags.appendChild(b);
+          };
+          addFlag("HttpOnly", Boolean(cookie.httpOnly));
+          addFlag("Secure", Boolean(cookie.secure));
+          if (cookie.sameSite) {
+            addFlag(String(cookie.sameSite), false);
+          }
+
+          const tdExp = document.createElement("td");
+          tdExp.style.color = "var(--text-muted)";
+          tdExp.style.whiteSpace = "nowrap";
+          tdExp.textContent = formatExpiry(cookie);
+
+          tr.append(tdName, tdVal, tdDom, tdPath, tdFlags, tdExp);
+          tbody.appendChild(tr);
+        }
+      }
+
+      function renderHistoryList() {
+        const container = el("historyList");
+        container.textContent = "";
+        const group = state.activeDomainGroup;
+        if (!group) return;
+
+        for (let i = 0; i < group.history.length; i++) {
+          const entry = group.history[i];
+          const item = document.createElement("div");
+          item.className = entry.id === state.activeCaptureId ? "history-item active" : "history-item";
+
+          const left = document.createElement("div");
+          const title = document.createElement("div");
+          title.className = "history-title";
+          title.textContent = `Capture #${entry.id}`;
+          if (i === 0) {
+            const badge = document.createElement("span");
+            badge.className = "latest-tag";
+            badge.textContent = "Latest";
+            title.appendChild(badge);
+          }
+          const meta = document.createElement("div");
+          meta.className = "history-meta";
+          meta.textContent = `${exactTime(entry.created_at)} · ${entry.cookie_count} cookies`;
+          left.append(title, meta);
+
+          const right = document.createElement("div");
+          right.style.display = "flex";
+          right.style.gap = "6px";
+
+          const loadBtn = document.createElement("button");
+          loadBtn.type = "button";
+          loadBtn.className = entry.id === state.activeCaptureId ? "btn btn-sm" : "btn btn-sm btn-primary";
+          loadBtn.textContent = entry.id === state.activeCaptureId ? "Viewing" : "Inspect";
+          loadBtn.disabled = entry.id === state.activeCaptureId;
+          loadBtn.addEventListener("click", () => {
+            state.activeTab = "cookies";
+            openModal(group, entry.id);
+          });
+
+          const copyBtn = document.createElement("button");
+          copyBtn.type = "button";
+          copyBtn.className = "btn btn-sm";
+          copyBtn.textContent = "Copy";
+          copyBtn.addEventListener("click", () => copyCaptureJson(entry.id, group.domain));
+
+          right.append(loadBtn, copyBtn);
+          item.append(left, right);
+          container.appendChild(item);
+        }
+      }
+
+      // Wire events
+      el("refreshBtn").addEventListener("click", fetchOverview);
+      el("searchInput").addEventListener("input", (e) => {
+        state.search = e.target.value;
+        renderList();
+      });
+      el("sortSelect").addEventListener("change", (e) => {
+        state.sortBy = e.target.value;
+        renderList();
+      });
+      el("viewCardsBtn").addEventListener("click", () => {
+        state.viewMode = "cards";
+        el("viewCardsBtn").classList.add("active");
+        el("viewTableBtn").classList.remove("active");
+        renderList();
+      });
+      el("viewTableBtn").addEventListener("click", () => {
+        state.viewMode = "table";
+        el("viewTableBtn").classList.add("active");
+        el("viewCardsBtn").classList.remove("active");
+        renderList();
+      });
+
+      el("closeModalBtn").addEventListener("click", closeModal);
+      el("modalBackdrop").addEventListener("click", (e) => {
+        if (e.target === el("modalBackdrop")) closeModal();
+      });
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape" && !el("modalBackdrop").classList.contains("hidden")) {
+          closeModal();
+        }
+      });
+
+      document.querySelectorAll(".tab-btn").forEach((btn) => {
+        btn.addEventListener("click", () => switchTab(btn.dataset.tab));
+      });
+
+      el("cookieSearchInput").addEventListener("input", renderCookiesTable);
+      el("revealAllBtn").addEventListener("click", () => {
+        state.revealAll = !state.revealAll;
+        el("revealAllBtn").textContent = state.revealAll ? "Hide All Values" : "Reveal All Values";
+        renderCookiesTable();
+      });
+      el("modalCopyBtn").addEventListener("click", () => {
+        if (state.activeDomainGroup && state.activeCaptureId) {
+          copyCaptureJson(state.activeCaptureId, state.activeDomainGroup.domain);
+        }
+      });
+      el("modalDownloadBtn").addEventListener("click", () => {
+        if (state.activeDomainGroup && state.activeCaptureId) {
+          downloadCaptureJson(state.activeCaptureId, state.activeDomainGroup.domain);
+        }
+      });
+
+      fetchOverview();
+    })();
+  </script>
+</body>
+</html>
