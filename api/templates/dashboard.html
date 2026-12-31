@@ -193,36 +193,6 @@
       min-height: 24px;
     }
 
-    .vault-card {
-      padding: 13px 13px;
-      border-radius: 14px;
-      background: linear-gradient(155deg, rgba(30, 227, 8, 0.12), rgba(16, 26, 18, 0.72));
-      border: 1px solid rgba(30, 227, 8, 0.32);
-      margin-bottom: 14px;
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
-    }
-
-    .vault-card-head {
-      display: flex;
-      align-items: center;
-      gap: 9px;
-      font-size: 13px;
-      font-weight: 700;
-      color: #c6f91f;
-      margin-bottom: 5px;
-    }
-
-    .vault-card-head svg {
-      color: var(--lime);
-      flex-shrink: 0;
-    }
-
-    .vault-card p {
-      font-size: 11px;
-      line-height: 1.45;
-      color: rgba(203, 213, 225, 0.72);
-    }
-
     .sidebar-user {
       display: flex;
       align-items: center;
@@ -902,55 +872,6 @@
       color: var(--lime);
     }
 
-    /* Signature Promo Globe Card */
-    .globe-promo {
-      position: relative;
-      border-radius: 18px;
-      overflow: hidden;
-      border: 1px solid rgba(168, 85, 247, 0.34);
-      background-color: #060810;
-      background-image: url("/static/globe-art.jpg");
-      background-size: cover;
-      background-position: center 35%;
-      min-height: 232px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: flex-end;
-      text-align: center;
-      padding: 22px 18px;
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 20px 50px -22px rgba(168, 85, 247, 0.55);
-    }
-
-    .globe-promo::before {
-      content: "";
-      position: absolute;
-      inset: 0;
-      background: linear-gradient(180deg, rgba(6, 8, 16, 0.12) 0%, rgba(6, 8, 16, 0.42) 55%, rgba(6, 8, 16, 0.92) 100%);
-      pointer-events: none;
-    }
-
-    .globe-promo > * {
-      position: relative;
-      z-index: 1;
-    }
-
-    .globe-title {
-      font-size: 22px;
-      font-weight: 800;
-      letter-spacing: -0.025em;
-    }
-
-    .globe-title span {
-      color: var(--lime);
-    }
-
-    .globe-sub {
-      font-size: 12px;
-      color: rgba(203, 213, 225, 0.84);
-      margin-top: 4px;
-    }
-
     /* Table View */
     .table-wrap {
       background: rgba(11, 15, 24, 0.88);
@@ -1424,14 +1345,6 @@
       </nav>
 
       <div class="sidebar-spacer"></div>
-
-      <div class="vault-card">
-        <div class="vault-card-head">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path><path d="m9 12 2 2 4-4"></path></svg>
-          <span>Vault Secured</span>
-        </div>
-        <p>All captures are stored privately and accessible only to authenticated sessions.</p>
-      </div>
 
       <div class="sidebar-user">
         <div class="user-info">
@@ -2128,23 +2041,6 @@
           card.append(head, stats, timeRow, actions);
           grid.appendChild(card);
         });
-
-        // Add the signature wireframe globe promo card on Dashboard view
-        if (state.nav === "dashboard") {
-          const promo = document.createElement("div");
-          promo.className = "globe-promo";
-          const pTitle = document.createElement("div");
-          pTitle.className = "globe-title";
-          pTitle.appendChild(document.createTextNode("Cookie "));
-          const dbSpan = document.createElement("span");
-          dbSpan.textContent = "DB";
-          pTitle.appendChild(dbSpan);
-          const pSub = document.createElement("div");
-          pSub.className = "globe-sub";
-          pSub.textContent = "Your digital footprint, under control.";
-          promo.append(pTitle, pSub);
-          grid.appendChild(promo);
-        }
 
         grid.classList.remove("hidden");
       }
